@@ -1,63 +1,75 @@
 # UI/UX Tester
 
-[![Pi Skill](https://img.shields.io/badge/Pi-Skill-7C3AED)](https://github.com/earendil-works/pi-coding-agent)
 [![MIT License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![UI/UX Testing](https://img.shields.io/badge/Testing-UI%2FUX-blue)](#)
 
-A comprehensive **UI/UX testing & audit skill** for [pi](https://github.com/earendil-works/pi-coding-agent) agents. Generates detailed, actionable test reports covering accessibility (WCAG 2.1 AA), usability (Nielsen's 10 Heuristics), visual design quality, responsiveness, and interaction patterns.
+> **Agent-agnostic** — works with Pi, Claude Code, Cursor, Windsurf, GitHub Copilot, Cody, Aider, and any AI coding agent that has browser automation and/or file reading capabilities.
+
+A comprehensive **UI/UX testing & audit skill** that generates detailed, actionable test reports covering accessibility (WCAG 2.1 AA), usability (Nielsen's 10 Heuristics), visual design quality, responsiveness, and interaction patterns.
 
 ## Features
 
 - **🎯 3 Framework Evaluation** — Nielsen's 10 Heuristics + WCAG 2.1 AA + Shneiderman's 8 Golden Rules
-- **🔍 Live Browser Testing** — Uses `browser_mcp` to navigate, screenshot, and inspect web apps
-- **💻 Static Code Analysis** — Audit source code for accessibility and design patterns via `read`
+- **🔍 Live Browser Testing** — Works with any browser automation tool (Browser MCP, Playwright MCP, Puppeteer, built-in agent browser tools)
+- **💻 Static Code Analysis** — Audit source code for accessibility and design patterns
 - **📊 Structured Reports** — Generates Markdown reports with severity ratings (Critical / Major / Minor / Info)
 - **📈 Scoring System** — Category scores (0-100) based on issue severity and density
 - **✅ Common Issues Checklist** — Quick reference for accessibility, usability, and design red flags
 - **📱 Responsiveness Testing** — Test across mobile (375px), tablet (768px), and desktop (1280px+)
-- **🔗 Integration Ready** — Works with `ui-ux-pro-max`, `docx`, `diagram-creator`, `playwright-recording`
+- **🔗 Integration Ready** — Composable with design, doc generation, and diagramming tools
 
 ## Installation
 
-### Install as Pi Package
+### Pi Agent
 
 ```bash
-pi install npm:pi-skill-ui-ux-tester
-```
-
-Or from git:
-
-```bash
+# Via git package
 pi install git:github.com/wildanfadh/pi-skill-ui-ux-tester
+
+# Or manual clone
+git clone https://github.com/wildanfadh/pi-skill-ui-ux-tester.git ~/.pi/agent/skills/ui-ux-tester
 ```
 
-### Manual Installation
+Then reload: `/reload`
 
-1. Clone this repository:
+### Claude Code
 
-   ```bash
-   git clone https://github.com/wildanfadh/pi-skill-ui-ux-tester.git ~/.pi/agent/skills/ui-ux-tester
-   ```
+Add to your `~/.claude/instructions` or project-level instruction file:
 
-2. Add to your pi settings (`~/.pi/agent/settings.json` or `.pi/settings.json`):
+```markdown
+You have access to the UI/UX Tester skill located at [path-to-skill]/SKILL.md.
+Consult this skill when the user asks to test, audit, or review UI/UX.
+```
 
-   ```json
-   {
-     "skills": ["~/.pi/agent/skills/ui-ux-tester"]
-   }
-   ```
+Or use Claude Code's skill loading if supported:
 
-3. Reload pi:
+```bash
+claude add-skill https://github.com/wildanfadh/pi-skill-ui-ux-tester
+```
 
-   ```
-   /reload
-   ```
+### Cursor / Windsurf / GitHub Copilot
+
+Add the SKILL.md content to your project's agent instructions or rules file:
+
+- **Cursor**: `.cursorrules` or Settings → Rules → User Rules
+- **Windsurf**: `.windsurfrules`
+- **GitHub Copilot**: `.github/copilot-instructions.md`
+
+Reference:
+
+```
+Consult the UI/UX Tester methodology in [path-to-skill]/SKILL.md when the user asks to test, audit, or review UI/UX.
+```
+
+### Any Agent
+
+Read the `SKILL.md` file and follow its workflow — the testing methodology, scoring system, and report format are all agent-agnostic. Use whatever browser tool your platform provides.
 
 ## Usage
 
 ### Quick Start
 
-Ask your pi agent to test any web app:
+Ask your agent to test any web app:
 
 > *"Test the UI/UX of my landing page at https://mysite.com"*
 
@@ -141,20 +153,32 @@ Consistency, shortcuts, feedback, closure, error handling, reversal, locus of co
 - Major: -5 pts
 - Minor: -2 pts
 
-## Requirements
+## Agent Compatibility
 
-- **Pi Coding Agent** (any recent version)
-- **browser_mcp** extension (for live web testing) — install from [browsermcp.io](https://browsermcp.io)
-- OR file system access for static code audits
+| Agent Platform | Browser Tool | File Read | Status |
+|----------------|-------------|-----------|--------|
+| **Pi** | `browser_mcp` (extension) | `read` | ✅ Full support |
+| **Claude Code** | Playwright MCP / built-in | `read` | ✅ Full support |
+| **Cursor** | Built-in browser | Built-in | ✅ Full support |
+| **Windsurf** | Built-in browser | Built-in | ✅ Full support |
+| **GitHub Copilot** | Playwright MCP | File context | ✅ Full support |
+| **Cody (Sourcegraph)** | Playwright MCP | File context | ✅ Full support |
+| **Aider** | Playwright MCP | `read` | ✅ Full support |
+| **Any Agent** | Any browser tool | Any file access | ✅ Works |
 
-## Integration with Other Skills
+The workflow is tool-agnostic — adapt the browser commands to whatever your agent supports. The SKILL.md provides guidelines for each major platform under "Testing Methods".
 
-| Skill | Purpose |
-|-------|---------|
-| `ui-ux-pro-max` | Fix issues found during testing with design intelligence |
-| `docx` | Generate formal Word reports for stakeholders |
-| `diagram-creator` | Visualize user flows showing problem areas |
-| `playwright-recording` | Record test sessions as evidence |
+## Integration
+
+This skill pairs well with:
+
+| Tool/Skill | Purpose |
+|------------|---------|
+| Design skills (e.g., `ui-ux-pro-max`) | Fix issues found during testing |
+| Document generation | Create formal Word/PDF reports for stakeholders |
+| Diagram tools | Visualize user flows showing problem areas |
+| Lighthouse / axe-core | Automated accessibility scoring |
+| Screen recording tools | Record test sessions as evidence |
 
 ## Examples
 
@@ -176,9 +200,10 @@ Check if my landing page is accessible and user-friendly
 ```
 → Tests WCAG compliance, contrast ratios, keyboard navigation, first-time user experience
 
-## Configuration
+## Requirements
 
-No additional configuration required. The skill auto-detects available tools (`browser_mcp` or `read`).
+- **Browser automation tool** (Browser MCP, Playwright MCP, Puppeteer, or any agent's built-in browser) for live web testing
+- **File read capability** for static code audit (optional, but recommended for thorough code-level checks)
 
 ## Contributing
 
@@ -194,4 +219,4 @@ MIT — see [LICENSE](LICENSE) for details.
 
 ---
 
-*Built for [Pi Coding Agent](https://github.com/earendil-works/pi-coding-agent)*
+*Compatible with Pi, Claude Code, Cursor, Windsurf, GitHub Copilot, Cody, Aider, and any AI coding agent.*

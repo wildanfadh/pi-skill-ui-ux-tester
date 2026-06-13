@@ -1,8 +1,8 @@
 {
   "name": "pi-skill-ui-ux-tester",
-  "version": "1.0.0",
-  "description": "UI/UX Tester skill for Pi — comprehensive testing & audit with detailed reports",
-  "keywords": ["pi-package", "pi-skill", "ui-ux-testing", "accessibility", "usability"],
+  "version": "1.0.1",
+  "description": "UI/UX Tester skill for any AI coding agent — comprehensive testing & audit with detailed reports based on Nielsen's Heuristics, WCAG 2.1 AA, and Shneiderman's 8 Golden Rules",
+  "keywords": ["pi-package", "pi-skill", "ui-ux-testing", "accessibility", "usability", "agent-agnostic"],
   "pi": {
     "skills": ["./SKILL.md"]
   },

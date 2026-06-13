@@ -3,13 +3,15 @@ name: ui-ux-tester
 description: "Comprehensive UI/UX testing and audit for web and mobile applications. Generates detailed test reports covering accessibility (WCAG 2.1 AA), usability (Nielsen's 10 Heuristics), visual design, responsiveness, and interaction patterns. Use when: test UI/UX, audit UI, review UX, usability test, check accessibility, evaluate design consistency, heuristic evaluation, UX report, validate interface, assess usability, or phrases like 'test UI', 'audit UX', 'check accessibility', 'usability review', 'UI quality check', 'interface audit'. Also trigger on 'how good is my UI', 'is my UI accessible', 'test my app's UX', 'review the interface'. Works with any web app, React/Vue/Angular/Svelte projects, or frontend codebase. Produces Markdown reports with severity ratings, evidence, and recommendations."
 compatibility:
   required:
-    - browser_mcp (for live testing) OR
-    - read (for code-level audit)
+    - browser automation tool (e.g. Browser MCP, Playwright MCP, Puppeteer) for live testing OR
+    - file read capability for code-level static audit
 ---
 
 # UI/UX Tester
 
 Comprehensive testing and audit tool for evaluating UI/UX quality across web and mobile applications. Produces detailed, actionable reports with severity ratings, evidence, and recommendations.
+
+This skill is **agent-agnostic** — it works with any AI coding agent (Pi, Claude Code, Cursor, Windsurf, GitHub Copilot, Cody, Aider, etc.) that has access to browser tools and/or file reading capabilities.
 
 ## When to Apply
 
@@ -41,7 +43,7 @@ This skill is recommended when:
 
 This skill is not needed when:
 
-- Building or designing new UI (use `ui-ux-pro-max` instead)
+- Building or designing new UI (a design-focused skill should be used instead)
 - Pure backend/API testing
 - Performance testing unrelated to UI
 - Writing UI components from scratch
@@ -94,9 +96,9 @@ Follow this workflow for every test:
 ### Phase 1: Discovery (5 minutes)
 
 1. **Identify the application**
-   - If user provides a URL: use `browser_mcp` to navigate
-   - If user points to codebase: use `read` to examine source files
-   - If user provides screenshots: analyze images
+   - If user provides a URL: navigate using your available browser automation tool (e.g., `browser_navigate`, Playwright `page.goto`, Puppeteer)
+   - If user points to codebase: read source files to understand structure and patterns
+   - If user provides screenshots: analyze the image content
 
 2. **Understand the context**
    - What type of app is this? (e-commerce, SaaS, dashboard, mobile app, etc.)
@@ -117,13 +119,9 @@ For each page, test:
 - Normal text: minimum 4.5:1 contrast ratio
 - Large text (≥18pt or ≥14pt bold): minimum 3:1
 - UI components and graphical objects: minimum 3:1
-- Use `browser_mcp` to inspect computed styles or use online contrast checkers
+- Inspect computed styles using your browser tool, or use an online contrast checker
 
-**How to test:**
-```
-browser_mcp(action="browser_screenshot")
-browser_mcp(action="browser_get_content", args={format: "html"})
-```
+**How to test:** Take a screenshot and extract the page's HTML/CSS to inspect color values. Compare foreground and background colors against ratio requirements.
 
 #### B. Keyboard Navigation
 - All interactive elements reachable via Tab
@@ -137,6 +135,7 @@ browser_mcp(action="browser_get_content", args={format: "html"})
 Navigate with Tab key, Shift+Tab, Enter, Space, Arrow keys
 Document any element that's not keyboard accessible
 ```
+Simulate keyboard interactions using your browser tool's keyboard actions (e.g., `browser_type` or `keyboard.press`).
 
 #### C. Screen Reader Compatibility
 - All images have descriptive alt text (not "image123.jpg")
@@ -146,10 +145,9 @@ Document any element that's not keyboard accessible
 - Landmark regions (main, nav, header, footer)
 
 **How to test:**
-```
-browser_mcp(action="browser_get_content", args={format: "accessibility"})
-Check for missing alt attributes, unlabeled form controls
-```
+- Extract the accessibility tree or raw HTML from the page
+- Inspect for `alt` attributes, `aria-label`, `for` attributes, heading levels (`h1`-`h6`), and semantic landmarks
+- Check that form controls have proper `<label>` associations
 
 #### D. Motion & Animation
 - Respect `prefers-reduced-motion`
@@ -315,10 +313,7 @@ Test at these breakpoints:
 - No layout breaking
 
 **How to test:**
-```
-browser_mcp(action="browser_resize", args={width: 375, height: 667})
-browser_mcp(action="browser_screenshot")
-```
+Use your browser tool to resize the viewport to each breakpoint and take screenshots. If your tool supports viewport resizing, use it (e.g., `browser_resize`, `page.setViewport`, or a browser devtools responsive mode interaction). Otherwise, describe the expected behavior based on code analysis.
 
 ### Phase 6: Interaction Patterns (5 minutes)
 
@@ -360,7 +355,7 @@ After completing all tests, generate a structured Markdown report with this exac
 ```markdown
 # UI/UX Test Report: [Application Name]
 
-**Tested by:** Pi Agent  
+**Tested by:** AI Agent  
 **Date:** [YYYY-MM-DD]  
 **URL:** [if applicable]  
 **Overall Score:** [X/100]  
@@ -516,29 +511,44 @@ Calculate scores as follows:
 - Deduct based on severity
 - Normalize to 100
 
-## Testing Tools
+## Testing Methods
 
-### Browser MCP (Live Testing)
+### Live Browser Testing
 
-Use `browser_mcp` for:
-- Taking screenshots
-- Resizing viewport
-- Extracting HTML/CSS
-- Testing keyboard navigation
-- Inspecting accessibility tree
+If your agent has access to a browser automation tool (Browser MCP, Playwright MCP, Puppeteer, or similar), use it for:
 
-### Code-Level Audit (Static Analysis)
+- Navigating to URLs and taking screenshots
+- Resizing the viewport to test responsiveness
+- Extracting page HTML and CSS for inspection
+- Simulating keyboard navigation (Tab, Enter, Escape)
+- Clicking elements and filling forms to test interactions
+- Getting the accessibility tree for screen reader checks
 
-Use `read` for:
-- Checking semantic HTML
-- Finding missing alt attributes
-- Identifying accessibility patterns
-- Reviewing CSS for responsive design
-- Checking for ARIA usage
+**Agent-specific tool examples:**
+- **Pi**: `browser_mcp(action="browser_screenshot")`
+- **Claude Code**: `browser_screenshot` / Playwright integration
+- **Cursor / Windsurf**: Built-in browser tool with screenshot + inspect
+- **Playwright MCP**: `playwright_screenshot`, `playwright_snapshot`
+- **Puppeteer**: `page.screenshot()`, `page.evaluate()`
+- **Generic approach**: "take a screenshot of the page", "inspect the HTML", "check computed styles"
 
-### Manual Testing
+Always use whatever browser tool your agent platform provides — the workflow above stays the same regardless.
 
-Some tests require human judgment:
+### Code-Level Static Audit (File Reading)
+
+If you don't have a live browser, or want to complement live testing, use file reading to:
+
+- Check semantic HTML structure
+- Find missing `alt` attributes on images
+- Identify accessibility patterns (ARIA, roles, landmarks)
+- Review CSS for responsive design (media queries, fluid units)
+- Check for ARIA usage and proper label associations
+- Verify component consistency across pages
+
+### Manual (Human) Testing
+
+Some tests require human judgment. Note these separately:
+
 - Visual appeal and aesthetics
 - Information hierarchy effectiveness
 - Content clarity and tone
@@ -584,14 +594,16 @@ Use this as a quick reference during testing:
 - [ ] Broken empty states
 - [ ] Poor error recovery
 
-## Integration with Other Skills
+## Integration
 
-This skill works well with:
+This skill works well with other skills and tools, regardless of agent platform:
 
-- **`ui-ux-pro-max`** — Use design intelligence to fix issues found during testing
-- **`docx`** — Generate formal Word reports for stakeholders
-- **`diagram-creator`** — Create user flow diagrams showing problem areas
-- **`playwright-recording`** — Record test sessions for evidence
+- **Design intelligence skills** (like `ui-ux-pro-max`) — Use to fix issues found during testing
+- **Document generation tools** (like DOCX creation) — Generate formal reports for stakeholders
+- **Diagram tools** — Create user flow diagrams highlighting problem areas
+- **Screen recording tools** (like Playwright) — Record test sessions as evidence for stakeholders
+- **Accessibility audit tools** (Lighthouse, axe-core, WAVE) — Automate quantitative accessibility checks
+- **Color contrast checkers** (webaim.org/contrastchecker, built-in browser devtools) — Verify contrast ratios
 
 ## Examples
 
