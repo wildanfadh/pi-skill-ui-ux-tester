@@ -1,0 +1,12 @@
+{
+  "name": "pi-skill-ui-ux-tester",
+  "version": "1.0.0",
+  "description": "UI/UX Tester skill for Pi — comprehensive testing & audit with detailed reports",
+  "keywords": ["pi-package", "pi-skill", "ui-ux-testing", "accessibility", "usability"],
+  "pi": {
+    "skills": ["./SKILL.md"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}
